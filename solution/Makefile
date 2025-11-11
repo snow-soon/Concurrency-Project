@@ -62,7 +62,9 @@ test_bb_stress: $(BBSTRESS)
 clean:
 	rm -f conference_sim $(OBJ)
 	rm -rf *.dSYM
-	rm -f ../tests/test_scenario ../tests/test_bounded_buffer ../tests/test_rw_sequences ../tests/test_rw_stress ../tests/test_bb_sequences ../tests/test_bb_stress
+	rm -f ../tests/test_scenario ../tests/test_bounded_buffer ../tests/test_rw_sequences ../tests/test_rw_stress \
+	      ../tests/test_bb_sequences ../tests/test_bb_stress ../tests/test_rw_tsan \
+	      ../tests/test_bb_single_thread ../tests/test_bb_spsc_slow
 	rm -rf ../tests/*.dSYM
 
 .PHONY: all clean
