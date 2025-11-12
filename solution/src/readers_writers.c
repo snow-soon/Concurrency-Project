@@ -22,40 +22,49 @@ int get_violation_count(void) {
 }
 
 void rw_rlock(rwlock_t *rw) {
-    /* TODO: Implement reader lock (writer-priority)
-     * - Block if a writer is waiting or active
-     * - Increment reader count
-     * - Use proper mutex locking
-     */
-    (void)rw;  // Remove this when you implement the function
+  if (!rw) return;
+  for (;;) {
+    pthread_mutex_lock(&rw->m);
+    if (!rw->writer_active && rw->writers_waiting == 0) {
+      rw->readers++;
+      pthread_mutex_unlock(&rw->m);
+      return;
+    }
+    pthread_mutex_unlock(&rw->m);
+    usleep(100);
+  }
 }
 
 void rw_runlock(rwlock_t *rw) {
-    /* TODO: Implement reader unlock
-     * - Decrement reader count
-     * - Signal waiting writers if this is the last reader
-     * - Use proper mutex locking
-     */
-    (void)rw;  // Remove this when you implement the function
+  if (!rw) return;
+  pthread_mutex_lock(&rw->m);
+  if (rw->readers > 0) rw->readers--;
+  bool wake_writer = (rw->readers == 0 && rw->writers_waiting > 0);
+  pthread_mutex_unlock(&rw->m);
+  if (wake_writer) sem_post(&rw->wlock);
 }
 
 void rw_wlock(rwlock_t *rw) {
-    /* TODO: Implement writer lock (writer-priority)
-     * - Increment writers_waiting to block new readers
-     * - Wait until no readers or writers are active
-     * - Set writer_active flag
-     * - Use proper mutex locking and semaphores
-     */
-    (void)rw;  // Remove this when you implement the function
+  if (!rw) return;
+  pthread_mutex_lock(&rw->m);
+  rw->writers_waiting++;
+  while (rw->writer_active || rw->readers > 0) {
+    pthread_mutex_unlock(&rw->m);
+    sem_wait(&rw->wlock);
+    pthread_mutex_lock(&rw->m);
+  }
+  rw->writers_waiting--;
+  rw->writer_active = true;
+  pthread_mutex_unlock(&rw->m);
 }
 
 void rw_wunlock(rwlock_t *rw) {
-    /* TODO: Implement writer unlock
-     * - Clear writer_active flag
-     * - Signal waiting writers if any
-     * - Use proper mutex locking
-     */
-    (void)rw;  // Remove this when you implement the function
+  if (!rw) return;
+  pthread_mutex_lock(&rw->m);
+  rw->writer_active = false;
+  bool wake_writer = (rw->writers_waiting > 0);
+  pthread_mutex_unlock(&rw->m);
+  if (wake_writer) sem_post(&rw->wlock);
 }
 
 static void* reader(void* arg) {

@@ -29,8 +29,11 @@ void jitter_us(int min_us, int max_us);
 
 /* Reader-Writer lock (students implement in readers_writers.c) */
 typedef struct {
-  /* TODO: add semaphores/mutexes and counters */
-  // You need to add the required fields here to implement writer-priority reader-writer lock
+  pthread_mutex_t m;   // protects counters and writer flag
+  sem_t wlock;         // binary semaphore for writers
+  int readers;         // number of active readers
+  int writers_waiting; // number of writers waiting for access
+  bool writer_active;  // true when a writer holds the lock
 } rwlock_t;
 
 int  rw_init(rwlock_t *rw);
@@ -51,8 +54,13 @@ typedef struct {
 
 /* Bounded buffer (students implement) */
 typedef struct {
-  /* TODO: add buffer array, semaphores, mutex, and indices */
-  // You need to add the required fields here to implement a bounded buffer
+  food_tray_t **buf;   // circular buffer storage
+  int cap;             // capacity of buffer
+  int head;            // consumer index
+  int tail;            // producer index
+  sem_t empty;         // counts empty slots
+  sem_t full;          // counts filled slots
+  pthread_mutex_t m;   // protects head/tail updates
 } bb_t;
 
 int  bb_init(bb_t *q, int capacity);
