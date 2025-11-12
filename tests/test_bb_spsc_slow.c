@@ -6,6 +6,7 @@
 #include <unistd.h>
 
 /* Single Producer Single Consumer with delays - tests blocking behavior */
+int usleep(unsigned int usec);
 
 static bb_t test_queue;
 static int test_passed = 1;
