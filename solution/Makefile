@@ -1,5 +1,5 @@
 CC      = gcc
-CFLAGS  = -O0 -g -std=c11 -Wall -Wextra -pthread
+CFLAGS  = -O0 -g -std=gnu11 -Wall -Wextra -pthread
 LDFLAGS = -pthread
 
 INCLUDE = -Iinclude
